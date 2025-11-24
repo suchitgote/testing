@@ -1,25 +1,38 @@
-import logo from './logo.svg';
-import './App.css';
+// ...existing code...
+import { Routes, Route, Link } from "react-router-dom";
+import { useState } from "react";
+import HomePage from "./pages/HomePage";
+import DetailsPage from "./pages/DetailsPage";
+import { useSelector } from "react-redux";
 
-function App() {
+
+export default function App() {
+  const multiApi = useSelector((state) => state.multiApi);
+  console.log("multiApi:", multiApi);
+
+  const [showHome, setShowHome] = useState(false);
+  const [showDetails, setShowDetails] = useState(false);
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div className="p-4">
+
+      <div className="mb-4 space-x-2">
+        <button onClick={() => setShowHome(prev => !prev)}>
+          {showHome ? "Hide Home" : "Show Home"}
+        </button>
+      </div>
+
+      {showHome && <HomePage />}
+
+      <div className="mb-4 space-x-2">
+
+        <button onClick={() => setShowDetails(prev => !prev)}>
+          {showDetails ? "Hide Details" : "Show Details"}
+        </button>
+      </div>
+
+      {showDetails && <DetailsPage />}
+
     </div>
   );
 }
-
-export default App;
