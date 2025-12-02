@@ -3,7 +3,7 @@ import { useSelector } from "react-redux";
 import useAbortableDispatch from "../hooks/useAbortableDispatch";
 import { fetchUsers, fetchPosts, createUser } from "../slices/multiApiSlice";
 
-export default function HomePage() {
+export default function HomePageApiCall() {
 
     const { users, posts } = useSelector((state) => state.multiApi);
 
