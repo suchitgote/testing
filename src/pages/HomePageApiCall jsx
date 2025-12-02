@@ -1,0 +1,66 @@
+import { useEffect } from "react";
+import { useSelector } from "react-redux";
+import useAbortableDispatch from "../hooks/useAbortableDispatch";
+import { fetchUsers, fetchPosts, createUser } from "../slices/multiApiSlice";
+
+export default function HomePage() {
+
+    const { users, posts } = useSelector((state) => state.multiApi);
+
+    const postsApi = useAbortableDispatch(fetchPosts);
+    const usersApi = useAbortableDispatch(fetchUsers);
+    const createUserApi = useAbortableDispatch(createUser);
+
+    // STEP 1: Fetch Post
+    const loadPost = async () => {
+        const res = await postsApi.run();
+        if (res.meta.requestStatus === "fulfilled") {
+            return res.payload;
+        }
+        return null;
+    };
+
+    // STEP 2: Fetch Users (returns full array)
+    const loadUsers = async () => {
+        const res = await usersApi.run();
+        if (res.meta.requestStatus === "fulfilled") {
+            return res.payload;  // full users array
+        }
+        return null;
+    };
+
+    // STEP 3: Create User
+    const createNewUser = () => {
+        return createUserApi.run({
+            name: "Auto User",
+            email: "auto@mail.com",
+        });
+    };
+
+    // MAIN FLOW
+    const startFlow = async () => {
+        const post = await loadPost();
+        if (!post) return;
+
+        if (post.id !== 1) return; // requirement 1
+
+        const usersList = await loadUsers();
+        if (!usersList || usersList.length === 0) return;
+
+        const firstUser = usersList[0];
+
+        if (firstUser?.address?.city !== "Gwenborough") return; // requirement 2
+
+        await createNewUser(); // requirement 3
+    };
+
+    useEffect(() => {
+        startFlow();
+    }, []);
+
+    return (
+        <div style={{ marginLeft: "50px" }}>
+            <h1>Conditional Multi API Flow</h1>
+        </div>
+    );
+}
